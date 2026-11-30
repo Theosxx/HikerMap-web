@@ -5,6 +5,7 @@ import {
   TileLayer,
   Marker,
   Popup,
+  Polyline,
   useMap,
 } from "react-leaflet";
 import L from "leaflet";
@@ -42,40 +43,57 @@ function MapUpdater({ position }) {
 }
 
 export default function HikerMap({ positions = [] }) {
-  const validPositions = positions.filter((p) => {
-    const lat = Number(p.latitude);
-    const lng = Number(p.longitude);
+  // Filter hanya koordinat GPS yang valid dan berstatus FIX.
+  const validPositions = positions
+    .filter((p) => {
+      const lat = Number(p.latitude);
+      const lng = Number(p.longitude);
 
-    return (
-      p.status === "FIX" &&
-      Number.isFinite(lat) &&
-      Number.isFinite(lng) &&
-      Math.abs(lat) <= 90 &&
-      Math.abs(lng) <= 180 &&
-      (lat !== 0 || lng !== 0)
-    );
-  });
+      return (
+        p.status === "FIX" &&
+        Number.isFinite(lat) &&
+        Number.isFinite(lng) &&
+        Math.abs(lat) <= 90 &&
+        Math.abs(lng) <= 180 &&
+        (lat !== 0 || lng !== 0)
+      );
+    })
+    // Urutkan dari posisi paling lama ke terbaru.
+    .sort((a, b) => {
+      const timeA = new Date(a.receivedAt || 0).getTime();
+      const timeB = new Date(b.receivedAt || 0).getTime();
 
-  // Pilih satu rekaman GPS FIX terbaru.
-  const latestPosition = validPositions.reduce((latest, current) => {
-    if (!latest) return current;
+      if (timeA !== timeB) return timeA - timeB;
 
-    return new Date(current.receivedAt || 0) >
-      new Date(latest.receivedAt || 0)
-      ? current
-      : latest;
-  }, null);
+      return Number(a.counter || 0) - Number(b.counter || 0);
+    });
+
+  // Ambil posisi GPS terbaru.
+  const latestPosition =
+    validPositions.length > 0
+      ? validPositions[validPositions.length - 1]
+      : null;
+
+  // Susun koordinat untuk jalur Polyline.
+  const routeCoordinates = validPositions.map((p) => [
+    Number(p.latitude),
+    Number(p.longitude),
+  ]);
 
   return (
     <section className="content-card map-card">
       <div className="map-heading">
         <div>
           <h3>Peta Pemantauan</h3>
-          <p>Menampilkan posisi GPS FIX terbaru.</p>
+          <p>
+            Menampilkan jalur perjalanan berdasarkan rekaman GPS pendaki.
+          </p>
         </div>
 
         <span className="map-count">
-          {latestPosition ? "1 posisi terbaru" : "Belum ada GPS FIX"}
+          {validPositions.length > 0
+            ? `${validPositions.length} titik jalur`
+            : "Belum ada GPS FIX"}
         </span>
       </div>
 
@@ -93,6 +111,21 @@ export default function HikerMap({ positions = [] }) {
 
           <MapUpdater position={latestPosition} />
 
+          {/* Garis jalur perjalanan pendaki */}
+          {routeCoordinates.length >= 2 && (
+            <Polyline
+              positions={routeCoordinates}
+              pathOptions={{
+                color: "#16a34a",
+                weight: 5,
+                opacity: 0.85,
+                lineCap: "round",
+                lineJoin: "round",
+              }}
+            />
+          )}
+
+          {/* Marker posisi GPS terbaru */}
           {latestPosition && (
             <Marker
               position={[
@@ -122,7 +155,9 @@ export default function HikerMap({ positions = [] }) {
                 <br />
                 Diterima:{" "}
                 {latestPosition.receivedAt
-                  ? new Date(latestPosition.receivedAt).toLocaleString("id-ID")
+                  ? new Date(
+                      latestPosition.receivedAt
+                    ).toLocaleString("id-ID")
                   : "-"}
               </Popup>
             </Marker>
