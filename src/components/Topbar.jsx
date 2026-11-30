@@ -7,14 +7,6 @@ export default function Topbar({ activeMenu }) {
         <span>/</span>
         <strong>{activeMenu}</strong>
       </div>
-
-      <div className="topbar-right">
-        <span className="environment-badge">
-          <span className="footer-dot" />
-          MODE SIMULASI
-        </span>
-        <div className="avatar">A</div>
-      </div>
     </header>
   )
 }

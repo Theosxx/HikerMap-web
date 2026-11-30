@@ -36,8 +36,6 @@ export default function Sidebar({ activeMenu, onNavigate }) {
 
       <div className="sidebar-bottom">
         <div className="mountain-card">
-          <strong>Gunung Panderman</strong>
-          <span>Batu, Jawa Timur</span>
         </div>
         <div className="sidebar-footer">
           Sistem pemantauan lokal
