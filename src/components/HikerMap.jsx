@@ -1,4 +1,3 @@
-
 import { useEffect } from "react";
 import {
   MapContainer,
@@ -81,28 +80,30 @@ export default function HikerMap({ positions = [] }) {
   ]);
 
   return (
-    <section className="content-card map-card">
-      <div className="map-heading">
+    <section className="bg-white border border-[#e5e7eb] rounded-xl p-4 sm:p-5 mb-6 overflow-hidden">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 mb-4">
         <div>
-          <h3>Peta Pemantauan</h3>
-          <p>
+          <h3 className="m-0 mb-1.5 text-base sm:text-lg font-bold text-[#1e293b]">
+            Peta Pemantauan
+          </h3>
+          <p className="m-0 text-xs sm:text-sm text-[#718096]">
             Menampilkan jalur perjalanan berdasarkan rekaman GPS pendaki.
           </p>
         </div>
 
-        <span className="map-count">
+        <span className="self-start sm:self-auto shrink-0 px-3 py-1.5 rounded-lg bg-[#edf7f3] text-[#23785d] text-xs sm:text-[13px] font-medium">
           {validPositions.length > 0
             ? `${validPositions.length} titik jalur`
             : "Belum ada GPS FIX"}
         </span>
       </div>
 
-      <div className="hiker-map">
+      <div className="relative z-0 h-[280px] sm:h-[360px] lg:h-[420px] w-full overflow-hidden rounded-[10px] border border-[#e2e8f0]">
         <MapContainer
           center={DEFAULT_CENTER}
           zoom={13}
           scrollWheelZoom
-          className="leaflet-map"
+          className="h-full w-full z-[1]"
         >
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -166,7 +167,7 @@ export default function HikerMap({ positions = [] }) {
       </div>
 
       {!latestPosition && (
-        <p className="map-empty">
+        <p className="mt-3 mb-0 text-[#718096] text-[13px]">
           Belum ada posisi GPS valid berstatus FIX.
         </p>
       )}

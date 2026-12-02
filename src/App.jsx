@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 
 import DashboardLayout from "./layouts/DashboardLayout";
@@ -9,15 +8,10 @@ import KualitasLoRa from "./pages/KualitasLora";
 
 import usePositions from "./hooks/usePositions";
 
-import "./styles/global.css";
-import "./styles/layout.css";
-import "./styles/dashboard.css";
-import "./styles/components.css";
-
 export default function App() {
   const [activeMenu, setActiveMenu] = useState("Pemantauan");
 
-  const { positions, loading, error, refresh } = usePositions();
+  const { positions, loading, error } = usePositions();
 
   function renderPage() {
     const props = { positions, loading, error };
@@ -41,10 +35,7 @@ export default function App() {
   }
 
   return (
-    <DashboardLayout
-      activeMenu={activeMenu}
-      onNavigate={setActiveMenu}
-    >
+    <DashboardLayout activeMenu={activeMenu} onNavigate={setActiveMenu}>
       {renderPage()}
     </DashboardLayout>
   );
