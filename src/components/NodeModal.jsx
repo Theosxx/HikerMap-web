@@ -11,6 +11,7 @@ export default function NodeModal({
   subtitle,
   icon = "⌖",
   headerExtra,
+  footer,
   children,
 }) {
   useEffect(() => {
@@ -89,14 +90,16 @@ export default function NodeModal({
           {children}
         </div>
 
-        <div className="px-4 sm:px-6 py-3.5 border-t border-[#e5e7eb] bg-white flex justify-end">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 rounded-lg bg-[#172331] hover:bg-[#2c414f] text-white text-xs sm:text-[13px] font-semibold transition-colors"
-          >
-            Tutup
-          </button>
+        <div className="px-4 sm:px-6 py-3.5 border-t border-[#e5e7eb] bg-white flex justify-end gap-2">
+          {footer ?? (
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 rounded-lg bg-[#172331] hover:bg-[#2c414f] text-white text-xs sm:text-[13px] font-semibold transition-colors"
+            >
+              Tutup
+            </button>
+          )}
         </div>
       </div>
     </div>
